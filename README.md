@@ -221,20 +221,6 @@ L'application utilise directement votre backend existant :
 - `POST /api/users` → Créer un utilisateur (admin)
 - etc.
 
-## 📊 Bonnes Pratiques Angular - Score de Conformité
-
-| Catégorie | Score | Commentaire |
-|-----------|-------|-------------|
-| Architecture | 10/10 | ✅ MVVM parfaitement implémenté avec BaseViewModel |
-| Performance | 10/10 | ✅ OnPush partout, trackBy pour toutes les listes |
-| Memory Management | 10/10 | ✅ Toutes les subscriptions nettoyées avec takeUntil |
-| Type Safety | 10/10 | ✅ Typage strict TypeScript, types explicites |
-| Reactive Programming | 10/10 | ✅ RxJS optimal, catchError avec EMPTY, takeUntil pattern |
-| Structure | 10/10 | ✅ Organisation par feature exemplaire |
-| Services | 10/10 | ✅ Services bien structurés, injection correcte |
-| Code Quality | 10/10 | ✅ JavaDoc complet, code propre, pas de code mort |
-| **TOTAL** | **10/10** | ✅ Conforme aux meilleures pratiques Angular |
-
 ## 🧩 Composants Partagés
 
 ### ConfirmDialogComponent
