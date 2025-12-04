@@ -1,11 +1,100 @@
 <!doctype html>
-<html lang="en">
+<html lang="fr">
 <head>
   <meta charset="utf-8">
-  <title>TaskmanagerAngular</title>
+  <title>Task Manager - Pointage</title>
   <base href="/">
+  <script>
+    // PROTECTION CONTRE LES REDIRECTIONS VERS MAUVAIS PORT
+    // Ce script s'exécute IMMÉDIATEMENT pour bloquer toute redirection incorrecte
+    (function() {
+      var currentPort = window.location.port;
+      var currentHost = window.location.hostname;
+      var currentUrl = window.location.href;
+      
+      // Détecter si on est sur localhost sans port explicite (http://localhost/login/)
+      // Le navigateur peut interpréter cela comme port 80 ou suivre une redirection en cache
+      if (currentHost === 'localhost' && 
+          window.location.protocol === 'http:' && 
+          (!currentPort || currentPort === '') &&
+          currentUrl.indexOf(':4200') === -1 &&
+          currentUrl.indexOf(':8080') === -1) {
+        console.error('[Security] Detected localhost without port:', currentUrl);
+        var path = window.location.pathname || '';
+        var search = window.location.search || '';
+        var hash = window.location.hash || '';
+        var newUrl = 'http://localhost:4200' + path + search + hash;
+        console.log('[Security] Redirecting to:', newUrl);
+        // Utiliser replace pour éviter d'ajouter une entrée dans l'historique
+        window.location.replace(newUrl);
+        return;
+      }
+      
+      // Si on est redirigé vers le port 8080, rediriger vers le port 4200
+      if (currentPort === '8080' && currentHost === 'localhost') {
+        console.error('[Security] Blocked redirect to port 8080');
+        var newUrl = 'http://localhost:4200' + window.location.pathname + window.location.search + window.location.hash;
+        window.location.replace(newUrl);
+        return;
+      }
+      
+      // Logger la configuration pour le débogage
+      console.log('[App Security] Current location:', {
+        protocol: window.location.protocol,
+        hostname: window.location.hostname,
+        port: window.location.port || 'default',
+        pathname: window.location.pathname,
+        href: window.location.href
+      });
+    })();
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <link rel="icon" type="image/x-icon" href="favicon.ico">
+  <!-- Google Fonts - Source Sans 3 (LinkedIn font) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --font-source-sans-3: 'Source Sans 3', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
+    }
+  </style>
+  <!-- Configuration runtime de l'environnement (injectée par Docker) -->
+  <!-- Ce script est généré par docker-entrypoint.sh avec les variables d'environnement -->
+  <script>
+    // Initialiser __ENV__ avant tout pour éviter les erreurs de référence
+    window.__ENV__ = window.__ENV__ || {};
+    
+    // Charger env-config.js de manière synchrone pour garantir qu'il est disponible
+    (function() {
+      try {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', '/env-config.js', false); // false = synchrone pour garantir le chargement avant Angular
+        xhr.send();
+        
+        if (xhr.status === 200 && xhr.responseText) {
+          // Évaluer le script pour définir window.__ENV__
+          // Utiliser Function() au lieu de eval() pour éviter les problèmes de sécurité
+          var scriptContent = xhr.responseText;
+          // Exécuter le script dans le contexte global
+          (new Function(scriptContent))();
+          console.log('[App Init] Environment configuration loaded:', window.__ENV__);
+        } else {
+          console.warn('[App Init] env-config.js not found or empty (status:', xhr.status + '), using defaults');
+          window.__ENV__.API_URL = window.__ENV__.API_URL || 'http://localhost:8080';
+        }
+      } catch (error) {
+        console.error('[App Init] Error loading env-config.js:', error);
+        window.__ENV__.API_URL = window.__ENV__.API_URL || 'http://localhost:8080';
+      }
+    })();
+    
+    // S'assurer que __ENV__.API_URL est bien défini et valide
+    if (!window.__ENV__.API_URL || (!window.__ENV__.API_URL.startsWith('http://') && !window.__ENV__.API_URL.startsWith('https://'))) {
+      console.warn('[App Init] Invalid or missing API_URL, setting default');
+      window.__ENV__.API_URL = 'http://localhost:8080';
+    }
+  </script>
 </head>
 <body>
   <app-root></app-root>

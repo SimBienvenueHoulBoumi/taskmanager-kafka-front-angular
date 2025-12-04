@@ -1,0 +1,68 @@
+.stat-card {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.5rem;
+  background: #ffffff;
+  border-radius: 8px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+.stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.stat-icon svg,
+.stat-icon div svg {
+  width: 24px;
+  height: 24px;
+}
+
+.stat-icon-primary {
+  background: #e3f2fd;
+  color: #1976d2;
+}
+
+.stat-icon-warning {
+  background: #fff3e0;
+  color: #f57c00;
+}
+
+.stat-icon-success {
+  background: #e8f5e9;
+  color: #4caf50;
+}
+
+.stat-icon-danger {
+  background: #ffebee;
+  color: #d32f2f;
+}
+
+.stat-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.stat-value {
+  font-size: 2rem;
+  font-weight: 600;
+  color: #000;
+  line-height: 1;
+  font-family: var(--font-source-sans-3), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+
+.stat-label {
+  font-size: 0.875rem;
+  color: #666;
+  font-weight: 400;
+  font-family: var(--font-source-sans-3), -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+}
+

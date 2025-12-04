@@ -1,0 +1,13 @@
+<div class="action-buttons">
+  @for (action of actions; track action.type) {
+    @if (action.visible !== false) {
+      <button
+        [class]="getActionClass(action.type)"
+        (click)="onActionClick(action.type)"
+        [title]="action.title">
+        <span [innerHTML]="getActionIcon(action.type)"></span>
+      </button>
+    }
+  }
+</div>
+

@@ -1,0 +1,16 @@
+<div class="card" [ngClass]="getVariantClass()">
+  @if (title || headerActions) {
+    <div class="card-header">
+      @if (title) {
+        <h2 class="card-title">{{ title }}</h2>
+      }
+      @if (headerActions) {
+        <ng-container *ngTemplateOutlet="headerActions"></ng-container>
+      }
+    </div>
+  }
+  <div class="card-body">
+    <ng-content></ng-content>
+  </div>
+</div>
+

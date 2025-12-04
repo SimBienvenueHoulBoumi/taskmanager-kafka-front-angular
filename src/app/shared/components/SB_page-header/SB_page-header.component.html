@@ -1,0 +1,30 @@
+<div class="main-header">
+  <div class="header-left">
+    <h1 class="page-title">{{ title }}</h1>
+    @if (breadcrumbItems.length > 0) {
+      <div class="breadcrumb">
+        @for (item of breadcrumbItems; track $index; let isLast = $last) {
+          @if (isLast) {
+            <span class="active">{{ item }}</span>
+          } @else {
+            <span>{{ item }}</span>
+            <span class="separator">/</span>
+          }
+        }
+      </div>
+    }
+  </div>
+  @if (actionLabel) {
+    <button class="btn-primary btn-new-task" (click)="onAction()">
+      @if (actionIcon) {
+        <span class="btn-icon" [innerHTML]="actionIcon"></span>
+      } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor" class="btn-icon">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
+        </svg>
+      }
+      {{ actionLabel }}
+    </button>
+  }
+</div>
+

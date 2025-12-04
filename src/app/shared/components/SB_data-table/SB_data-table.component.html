@@ -1,0 +1,57 @@
+<div class="table-container">
+  <table class="data-table">
+    <thead>
+      <tr>
+        @for (column of columns; track column.key) {
+          <th [class.sortable]="column.sortable" (click)="column.sortable ? sortBy(column.key) : null">
+            <div class="th-content">
+              <span>{{ column.label }}</span>
+              @if (column.sortable) {
+                <svg 
+                  xmlns="http://www.w3.org/2000/svg" 
+                  fill="none" 
+                  viewBox="0 0 24 24" 
+                  stroke-width="1.5" 
+                  stroke="currentColor"
+                  [ngClass]="getSortIconClass(column.key)">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3 4.5h14.25M3 9h9.75M3 13.5h5.25m5.25-.75L17.25 9m0 0L21 12.75M17.25 9v12.75" />
+                </svg>
+              }
+            </div>
+          </th>
+        }
+      </tr>
+    </thead>
+    <tbody>
+      @if (sortedData.length > 0) {
+        @for (row of sortedData; track defaultTrackBy($index, row)) {
+          <tr>
+            @for (column of columns; track column.key) {
+              <td [style.width]="column.width">
+                @if (column.cellComponent && column.cellComponentInputs) {
+                  @switch (column.key) {
+                    @default {
+                      <!-- Le composant sera rendu via le template parent avec projection de contenu -->
+                      <ng-content [select]="'[cell-' + column.key + ']'"></ng-content>
+                    }
+                  }
+                } @else if (column.formatter) {
+                  <span [innerHTML]="getCellValue(row, column)"></span>
+                } @else {
+                  {{ getCellValue(row, column) }}
+                }
+              </td>
+            }
+          </tr>
+        }
+      } @else {
+        <tr>
+          <td [attr.colspan]="columns.length" class="empty-table-cell">
+            <div class="empty-message">Aucune donnée à afficher</div>
+          </td>
+        </tr>
+      }
+    </tbody>
+  </table>
+</div>
+

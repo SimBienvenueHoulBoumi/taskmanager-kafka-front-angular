@@ -1,0 +1,65 @@
+<h3 class="dialog-title">{{ data ? 'Modifier le pointage' : 'Nouveau pointage' }}</h3>
+<form [formGroup]="taskForm" class="dialog-form">
+  <div class="form-control">
+    <label class="label">
+      <span class="label-text">Titre</span>
+    </label>
+    <input 
+      type="text"
+      formControlName="title" 
+      placeholder="Titre de la tâche"
+      class="input"
+      [class.input-error]="taskForm.get('title')?.invalid && (taskForm.get('title')?.touched || taskForm.get('title')?.dirty)">
+    @if (taskForm.get('title')?.hasError('required') && (taskForm.get('title')?.touched || taskForm.get('title')?.dirty)) {
+      <label class="label">
+        <span class="label-text-alt text-error">
+          <svg xmlns="http://www.w3.org/2000/svg" class="error-icon" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+          </svg>
+          Le titre est <strong>requis</strong>
+        </span>
+      </label>
+    }
+    @if (taskForm.get('title')?.hasError('minlength') && (taskForm.get('title')?.touched || taskForm.get('title')?.dirty)) {
+      <label class="label">
+        <span class="label-text-alt text-error">
+          <svg xmlns="http://www.w3.org/2000/svg" class="error-icon" viewBox="0 0 20 20" fill="currentColor">
+            <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+          </svg>
+          Le titre doit contenir au moins 3 caractères
+        </span>
+      </label>
+    }
+  </div>
+
+  <div class="form-control">
+    <label class="label">
+      <span class="label-text">Description</span>
+    </label>
+    <textarea 
+      formControlName="description" 
+      placeholder="Description de la tâche"
+      class="textarea"
+      rows="4"></textarea>
+  </div>
+
+  @if (data) {
+    <div class="form-control">
+      <label class="label">
+        <span class="label-text">Statut</span>
+      </label>
+      <select formControlName="status" class="select">
+        <option value="PENDING">Planifié</option>
+        <option value="IN_PROGRESS">En cours</option>
+        <option value="COMPLETED">Terminé</option>
+        <option value="CANCELLED">Annulé</option>
+      </select>
+    </div>
+  }
+</form>
+<div class="modal-action">
+  <button class="btn" (click)="onCancel()">Annuler</button>
+  <button class="btn btn-primary" (click)="onSave()" [disabled]="taskForm.invalid">
+    {{ data ? 'Modifier' : 'Créer' }}
+  </button>
+</div>

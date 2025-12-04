@@ -1,0 +1,121 @@
+<div class="app-container">
+  <SB-sidebar></SB-sidebar>
+
+  <div class="main-content">
+  <SB-page-header 
+    title="Pointages"
+    [breadcrumbItems]="['Dashboard', 'Pointages']"
+    actionLabel="Nouveau Pointage"
+    (action)="openCreateModal()">
+  </SB-page-header>
+
+  <div class="content-body">
+    @if (tasks$ | async; as tasks) {
+      @if (tasks.length > 0) {
+        <div class="task-section">
+          <SB-section-header 
+            title="Tous les Pointages" 
+            [count]="tasks.length">
+          </SB-section-header>
+          <div class="task-table-container">
+            <table class="task-table">
+              <thead>
+                <tr>
+                  <th>Tâche</th>
+                  <th>Description</th>
+                  <th>Statut</th>
+                  <th>Date de création</th>
+                  <th>Dernière modification</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (task of tasks; track trackByTaskId($index, task)) {
+                  <tr>
+                    <td class="task-name">{{ task.title }}</td>
+                    <td class="task-description">{{ task.description || '-' }}</td>
+                    <td>
+                      <SB-table-status-badge [status]="task.status"></SB-table-status-badge>
+                    </td>
+                    <td class="task-date">{{ task.createdAt | dateFormat }}</td>
+                    <td class="task-date">{{ task.updatedAt | dateFormat }}</td>
+                    <td class="task-actions">
+                      <SB-table-action-buttons
+                        [itemId]="task.id"
+                        [status]="task.status"
+                        [showView]="true"
+                        [showStart]="true"
+                        [showComplete]="true"
+                        [showEdit]="true"
+                        [showDelete]="true"
+                        (view)="viewTaskDetails(task)"
+                        (edit)="editTask(task)"
+                        (start)="viewModel.startTask(task)"
+                        (complete)="viewModel.completeTask(task)"
+                        (delete)="confirmDeleteTask(task)">
+                      </SB-table-action-buttons>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </div>
+      } @else {
+        <SB-empty-state 
+          title="Aucun pointage"
+          message="Commencez par créer votre premier pointage"
+          actionLabel="Nouveau Pointage"
+          (action)="openCreateModal()">
+        </SB-empty-state>
+      }
+    }
+  </div>
+</div>
+
+<!-- Modal pour créer un nouveau pointage -->
+<SB-modal-wrapper 
+  [show]="showCreateModal" 
+  size="large"
+  (close)="closeCreateModal()">
+  <app-task-dialog [data]="selectedTask" (close)="closeCreateModal($event)"></app-task-dialog>
+</SB-modal-wrapper>
+
+<!-- Modal pour modifier un pointage -->
+<SB-modal-wrapper 
+  [show]="showTaskModal && selectedTask !== null" 
+  size="large"
+  (close)="closeTaskModal()">
+  <app-task-dialog [data]="selectedTask" (close)="closeTaskModal($event)"></app-task-dialog>
+</SB-modal-wrapper>
+
+<!-- Modal de confirmation de suppression -->
+@if (taskToDelete) {
+  <SB-modal-wrapper 
+    [show]="showDeleteModal" 
+    size="medium"
+    (close)="closeDeleteModal(false)">
+    <SB-confirm-dialog
+      title="Confirmer la suppression"
+      message="Êtes-vous sûr de vouloir supprimer le pointage"
+      [itemName]="taskToDelete.title"
+      confirmButtonText="Supprimer"
+      cancelButtonText="Annuler"
+      confirmButtonStyle="error"
+      [isIrreversible]="true"
+      (confirm)="closeDeleteModal(true)"
+      (cancel)="closeDeleteModal(false)">
+    </SB-confirm-dialog>
+  </SB-modal-wrapper>
+}
+
+<!-- Modal de détails du pointage -->
+@if (taskToView) {
+  <SB-modal-wrapper 
+    [show]="showDetailsModal" 
+    size="large"
+    (close)="closeDetailsModal()">
+    <SB-task-details [task]="taskToView" (close)="closeDetailsModal()"></SB-task-details>
+  </SB-modal-wrapper>
+}
+</div>

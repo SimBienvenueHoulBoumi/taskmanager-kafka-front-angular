@@ -1,0 +1,25 @@
+<div class="modal modal-open">
+  <div class="modal-backdrop" (click)="onBackdropClick()"></div>
+  <div class="modal-box">
+    <h3 class="dialog-title">{{ title }}</h3>
+    <p class="dialog-message">
+      @if (itemName) {
+        {{ message }} <strong>"{{ itemName }}"</strong> ?
+      } @else {
+        {{ message }}
+      }
+      @if (isIrreversible) {
+        <br>
+        <span class="irreversible-warning">Cette action est irréversible.</span>
+      }
+    </p>
+    <div class="modal-action">
+      <button class="btn" (click)="onCancel()">{{ cancelButtonText }}</button>
+      <button class="btn" [class.btn-error]="confirmButtonStyle === 'error'" 
+              [class.btn-warning]="confirmButtonStyle === 'warning'" 
+              [class.btn-primary]="confirmButtonStyle === 'primary'"
+              (click)="onConfirm()">{{ confirmButtonText }}</button>
+    </div>
+  </div>
+</div>
+

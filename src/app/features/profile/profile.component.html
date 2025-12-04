@@ -1,0 +1,199 @@
+<div class="profile-container">
+  <SB-sidebar></SB-sidebar>
+
+  <main class="main-content">
+    <div class="profile-header">
+      <h1 class="page-title">Mon Profil</h1>
+      <p class="page-subtitle">Gérez vos informations personnelles et votre compte</p>
+    </div>
+
+    @if (loading$ | async) {
+      <div class="loading-container">
+        <div class="loading-spinner"></div>
+        <p>Chargement de votre profil...</p>
+      </div>
+    } @else if (user$ | async; as user) {
+      <div class="profile-content">
+        <!-- Informations du compte -->
+        <div class="profile-card">
+          <div class="card-header">
+            <h2 class="card-title">Informations du compte</h2>
+            <div class="role-badge" [class.role-admin]="user.role === 'ROLE_ADMIN'">
+              {{ user.role === 'ROLE_ADMIN' ? 'Administrateur' : 'Utilisateur' }}
+            </div>
+          </div>
+
+          <form [formGroup]="profileForm" class="profile-form">
+            <!-- Informations non modifiables -->
+            <div class="readonly-section">
+              <p class="section-info">Les informations suivantes ne peuvent pas être modifiées. Contactez un administrateur si nécessaire.</p>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Email</label>
+                  <input
+                    type="email"
+                    formControlName="email"
+                    class="form-input form-input-disabled"
+                    [readonly]="true"
+                    placeholder="votre@email.com">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Prénom</label>
+                  <input
+                    type="text"
+                    formControlName="firstName"
+                    class="form-input form-input-disabled"
+                    [readonly]="true"
+                    placeholder="Votre prénom">
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Nom</label>
+                  <input
+                    type="text"
+                    formControlName="lastName"
+                    class="form-input form-input-disabled"
+                    [readonly]="true"
+                    placeholder="Votre nom">
+                </div>
+              </div>
+            </div>
+
+            <!-- Section mot de passe (optionnelle) -->
+            <div class="password-section">
+              <h3 class="section-title">Changer le mot de passe (optionnel)</h3>
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">Nouveau mot de passe</label>
+                  <input
+                    type="password"
+                    formControlName="password"
+                    class="form-input"
+                    [class.input-error]="passwordFormControl.invalid && (passwordFormControl.touched || passwordFormControl.dirty)"
+                    placeholder="Laissez vide pour ne pas changer">
+                  @if (passwordFormControl.hasError('minlength') && (passwordFormControl.touched || passwordFormControl.dirty)) {
+                    <span class="error-message">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="error-icon" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                      </svg>
+                      Le mot de passe doit contenir au moins 6 caractères
+                    </span>
+                  }
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label">Confirmer le mot de passe</label>
+                  <input
+                    type="password"
+                    formControlName="confirmPassword"
+                    class="form-input"
+                    [class.input-error]="profileForm.hasError('passwordMismatch') && (confirmPasswordFormControl.touched || confirmPasswordFormControl.dirty)"
+                    placeholder="Confirmez le nouveau mot de passe">
+                  @if (profileForm.hasError('passwordMismatch') && (confirmPasswordFormControl.touched || confirmPasswordFormControl.dirty)) {
+                    <span class="error-message">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="error-icon" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7 4a1 1 0 11-2 0 1 1 0 012 0zm-1-9a1 1 0 00-1 1v4a1 1 0 102 0V6a1 1 0 00-1-1z" clip-rule="evenodd" />
+                      </svg>
+                      Les mots de passe ne correspondent pas
+                    </span>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Boutons d'action -->
+            <div class="form-actions">
+              <button
+                type="button"
+                class="btn btn-secondary"
+                (click)="onCancel()"
+                [disabled]="!profileForm.dirty || (loading$ | async)">
+                Annuler
+              </button>
+              <button
+                type="button"
+                class="btn btn-primary"
+                (click)="onUpdate()"
+                [disabled]="profileForm.invalid || !profileForm.dirty || (loading$ | async)">
+                @if (loading$ | async) {
+                  <span class="btn-loading">Enregistrement...</span>
+                } @else {
+                  Enregistrer les modifications
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Informations additionnelles -->
+        @if (user.createdAt || user.updatedAt) {
+          <div class="profile-card">
+            <div class="card-header">
+              <h2 class="card-title">Informations additionnelles</h2>
+            </div>
+            <div class="info-list">
+              @if (user.createdAt) {
+                <div class="info-item">
+                  <span class="info-label">Compte créé le :</span>
+                  <span class="info-value">{{ user.createdAt | date: 'dd/MM/yyyy à HH:mm' }}</span>
+                </div>
+              }
+              @if (user.updatedAt) {
+                <div class="info-item">
+                  <span class="info-label">Dernière modification :</span>
+                  <span class="info-value">{{ user.updatedAt | date: 'dd/MM/yyyy à HH:mm' }}</span>
+                </div>
+              }
+              <div class="info-item">
+                <span class="info-label">Statut du compte :</span>
+                <span class="info-value" [class.active]="user.active" [class.inactive]="!user.active">
+                  {{ user.active ? 'Actif' : 'Inactif' }}
+                </span>
+              </div>
+            </div>
+          </div>
+        }
+
+        <!-- Zone de danger -->
+        <div class="profile-card danger-zone">
+          <div class="card-header">
+            <h2 class="card-title">Zone de danger</h2>
+          </div>
+          <div class="danger-content">
+            <p class="danger-description">
+              La suppression de votre compte est <strong>irréversible</strong>. 
+              Toutes vos données seront définitivement supprimées.
+            </p>
+            <button
+              type="button"
+              class="btn btn-danger"
+              (click)="confirmDeleteAccount()"
+              [disabled]="deleting$ | async">
+              @if (deleting$ | async) {
+                <span class="btn-loading">Suppression...</span>
+              } @else {
+                Supprimer mon compte
+              }
+            </button>
+          </div>
+        </div>
+      </div>
+    }
+
+    <!-- Modal de confirmation de suppression -->
+    @if (showDeleteModal) {
+      <SB-confirm-dialog
+        title="Supprimer mon compte"
+        message="Êtes-vous sûr de vouloir supprimer définitivement votre compte ?"
+        confirmButtonText="Oui, supprimer"
+        cancelButtonText="Annuler"
+        confirmButtonStyle="error"
+        [isIrreversible]="true"
+        (confirm)="closeDeleteModal(true)"
+        (cancel)="closeDeleteModal(false)">
+      </SB-confirm-dialog>
+    }
+  </main>
+</div>
+

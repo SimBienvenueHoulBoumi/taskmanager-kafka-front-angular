@@ -1,0 +1,94 @@
+<SB-sidebar></SB-sidebar>
+
+<div class="main-content">
+  <SB-page-header 
+    title="Gestion des Utilisateurs"
+    [breadcrumbItems]="['Dashboard', 'Utilisateurs']"
+    actionLabel="Nouvel Utilisateur"
+    (action)="openUserDialog()">
+  </SB-page-header>
+
+  <div class="content-body">
+    @if (users.length > 0) {
+      <div class="task-section">
+        <SB-section-header 
+          title="Liste des Utilisateurs" 
+          [count]="users.length">
+        </SB-section-header>
+        <div class="task-table-container">
+          <table class="task-table">
+            <thead>
+              <tr>
+                <th>Email</th>
+                <th>Prénom</th>
+                <th>Nom</th>
+                <th>Statut</th>
+                <th>Date de création</th>
+                <th>Dernière modification</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of users; track trackByUserId($index, user)) {
+                <tr>
+                  <td class="task-name">{{ user.email }}</td>
+                  <td class="task-description">{{ user.firstName }}</td>
+                  <td class="task-description">{{ user.lastName }}</td>
+                  <td>
+                    <SB-table-user-status [active]="user.active"></SB-table-user-status>
+                  </td>
+                  <td class="task-date">{{ user.createdAt | dateFormat }}</td>
+                  <td class="task-date">{{ user.updatedAt | dateFormat }}</td>
+                  <td class="task-actions">
+                    <SB-table-action-buttons
+                      [itemId]="user.id"
+                      [showEdit]="true"
+                      [showDelete]="true"
+                      (edit)="editUser(user)"
+                      (delete)="confirmDeleteUser(user)">
+                    </SB-table-action-buttons>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    } @else {
+      <SB-empty-state 
+        title="Aucun utilisateur"
+        message="Commencez par créer votre premier utilisateur"
+        actionLabel="Nouvel Utilisateur"
+        (action)="openUserDialog()">
+      </SB-empty-state>
+    }
+  </div>
+</div>
+
+<!-- Modal pour créer/modifier un utilisateur -->
+<SB-modal-wrapper 
+  [show]="showUserModal" 
+  size="large"
+  (close)="closeUserModal()">
+  <app-user-dialog [data]="selectedUser" (close)="closeUserModal($event)"></app-user-dialog>
+</SB-modal-wrapper>
+
+<!-- Modal de confirmation de suppression -->
+@if (userToDelete) {
+  <SB-modal-wrapper 
+    [show]="showDeleteModal" 
+    size="medium"
+    (close)="closeDeleteModal(false)">
+    <SB-confirm-dialog
+      title="Confirmer la suppression"
+      message="Êtes-vous sûr de vouloir supprimer l'utilisateur"
+      [itemName]="userToDelete.email"
+      confirmButtonText="Supprimer"
+      cancelButtonText="Annuler"
+      confirmButtonStyle="error"
+      [isIrreversible]="true"
+      (confirm)="closeDeleteModal(true)"
+      (cancel)="closeDeleteModal(false)">
+    </SB-confirm-dialog>
+  </SB-modal-wrapper>
+}

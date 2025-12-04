@@ -1,0 +1,214 @@
+<SB-sidebar></SB-sidebar>
+
+<div class="main-content">
+  <SB-page-header 
+    title="Mes Pointages"
+    [breadcrumbItems]="['Dashboard', 'Mes Pointages']">
+  </SB-page-header>
+
+  <div class="content-body">
+    <!-- Stats Cards -->
+    <div class="stats-container">
+      @if (tasks$ | async; as tasks) {
+        <SB-stat-card 
+          [value]="getTotalTasks(tasks)" 
+          label="Total" 
+          type="primary">
+        </SB-stat-card>
+        <SB-stat-card 
+          [value]="getInProgressTasks(tasks)" 
+          label="En cours" 
+          type="warning">
+        </SB-stat-card>
+        <SB-stat-card 
+          [value]="getCompletedTasks(tasks)" 
+          label="Terminés" 
+          type="success">
+        </SB-stat-card>
+      } @else {
+        <SB-stat-card [value]="0" label="Total" type="primary"></SB-stat-card>
+        <SB-stat-card [value]="0" label="En cours" type="warning"></SB-stat-card>
+        <SB-stat-card [value]="0" label="Terminés" type="success"></SB-stat-card>
+      }
+    </div>
+
+    <!-- Tableau principal de toutes les tâches -->
+    @if (loading$ | async) {
+      <SB-loading-spinner message="Chargement des pointages..."></SB-loading-spinner>
+    } @else {
+      @if (tasks$ | async; as tasks) {
+
+        <!-- Tasks by Status Sections -->
+        <!-- Section En Attente -->
+        @if (getTasksByStatus(tasks, 'PENDING').length > 0) {
+          <div class="task-section">
+            <SB-section-header 
+              title="En Attente" 
+              [count]="getTasksByStatus(tasks, 'PENDING').length">
+            </SB-section-header>
+            <div class="task-table-container">
+              <table class="task-table">
+                <thead>
+                  <tr>
+                    <th>Tâche</th>
+                    <th>Description</th>
+                    <th>Date de création</th>
+                    <th>Dernière modification</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (task of getTasksByStatus(tasks, 'PENDING'); track trackByTaskId($index, task)) {
+                    <tr>
+                      <td class="task-name">{{ task.title }}</td>
+                      <td class="task-description">{{ task.description || '-' }}</td>
+                      <td class="task-date">{{ task.createdAt | dateFormat }}</td>
+                      <td class="task-date">{{ task.updatedAt | dateFormat }}</td>
+                      <td class="task-actions">
+                        <SB-table-action-buttons
+                          [itemId]="task.id"
+                          [status]="task.status"
+                          [showStart]="true"
+                          [showEdit]="true"
+                          [showDelete]="true"
+                          (start)="viewModel.startTask(task)"
+                          (edit)="editTask(task)"
+                          (delete)="confirmDeleteTask(task)">
+                        </SB-table-action-buttons>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        <!-- Section En Cours -->
+        @if (getTasksByStatus(tasks, 'IN_PROGRESS').length > 0) {
+          <div class="task-section">
+            <SB-section-header 
+              title="En Cours" 
+              [count]="getTasksByStatus(tasks, 'IN_PROGRESS').length">
+            </SB-section-header>
+            <div class="task-table-container">
+              <table class="task-table">
+                <thead>
+                  <tr>
+                    <th>Tâche</th>
+                    <th>Description</th>
+                    <th>Date de création</th>
+                    <th>Dernière modification</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (task of getTasksByStatus(tasks, 'IN_PROGRESS'); track trackByTaskId($index, task)) {
+                    <tr>
+                      <td class="task-name">{{ task.title }}</td>
+                      <td class="task-description">{{ task.description || '-' }}</td>
+                      <td class="task-date">{{ task.createdAt | dateFormat }}</td>
+                      <td class="task-date">{{ task.updatedAt | dateFormat }}</td>
+                      <td class="task-actions">
+                        <SB-table-action-buttons
+                          [itemId]="task.id"
+                          [status]="task.status"
+                          [showComplete]="true"
+                          [showEdit]="true"
+                          [showDelete]="true"
+                          (complete)="viewModel.completeTask(task)"
+                          (edit)="editTask(task)"
+                          (delete)="confirmDeleteTask(task)">
+                        </SB-table-action-buttons>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        <!-- Section Terminés -->
+        @if (getTasksByStatus(tasks, 'COMPLETED').length > 0) {
+          <div class="task-section">
+            <SB-section-header 
+              title="Terminés" 
+              [count]="getTasksByStatus(tasks, 'COMPLETED').length">
+            </SB-section-header>
+            <div class="task-table-container">
+              <table class="task-table">
+                <thead>
+                  <tr>
+                    <th>Tâche</th>
+                    <th>Description</th>
+                    <th>Date de création</th>
+                    <th>Dernière modification</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (task of getTasksByStatus(tasks, 'COMPLETED'); track trackByTaskId($index, task)) {
+                    <tr>
+                      <td class="task-name">{{ task.title }}</td>
+                      <td class="task-description">{{ task.description || '-' }}</td>
+                      <td class="task-date">{{ task.createdAt | dateFormat }}</td>
+                      <td class="task-date">{{ task.updatedAt | dateFormat }}</td>
+                      <td class="task-actions">
+                        <SB-table-action-buttons
+                          [itemId]="task.id"
+                          [status]="task.status"
+                          [showEdit]="true"
+                          [showDelete]="true"
+                          (edit)="editTask(task)"
+                          (delete)="confirmDeleteTask(task)">
+                        </SB-table-action-buttons>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          </div>
+        }
+
+        @if (tasks.length === 0) {
+          <SB-empty-state 
+            title="Aucun pointage"
+            message="Commencez par créer votre premier pointage"
+            actionLabel="Nouveau Pointage"
+            (action)="openTaskDialog()">
+          </SB-empty-state>
+        }
+      }
+    }
+  </div>
+</div>
+
+<!-- Modal pour créer/modifier une tâche -->
+<SB-modal-wrapper 
+  [show]="showTaskModal" 
+  size="large"
+  (close)="closeTaskModal()">
+  <app-task-dialog [data]="selectedTask" (close)="closeTaskModal($event)"></app-task-dialog>
+</SB-modal-wrapper>
+
+<!-- Modal de confirmation de suppression -->
+@if (taskToDelete) {
+  <SB-modal-wrapper 
+    [show]="showDeleteModal" 
+    size="medium"
+    (close)="closeDeleteModal(false)">
+    <SB-confirm-dialog
+      title="Confirmer la suppression"
+      message="Êtes-vous sûr de vouloir supprimer le pointage"
+      [itemName]="taskToDelete.title"
+      confirmButtonText="Supprimer"
+      cancelButtonText="Annuler"
+      confirmButtonStyle="error"
+      [isIrreversible]="true"
+      (confirm)="closeDeleteModal(true)"
+      (cancel)="closeDeleteModal(false)">
+    </SB-confirm-dialog>
+  </SB-modal-wrapper>
+}

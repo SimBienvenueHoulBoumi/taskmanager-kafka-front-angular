@@ -1,0 +1,21 @@
+<div class="form-actions">
+  <button
+    type="button"
+    class="btn btn-secondary"
+    (click)="onCancel()"
+    [disabled]="loading">
+    {{ cancelLabel }}
+  </button>
+  <button
+    type="button"
+    class="btn btn-primary"
+    (click)="onSubmit()"
+    [disabled]="disabled || loading">
+    @if (loading) {
+      <span class="btn-loading">Enregistrement...</span>
+    } @else {
+      {{ submitLabel }}
+    }
+  </button>
+</div>
+
